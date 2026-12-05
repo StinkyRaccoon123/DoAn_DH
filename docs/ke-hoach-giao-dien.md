@@ -12,7 +12,7 @@ Xây dựng app desktop Windows cho một cặp video ghi sẵn **Mặt trước
 | **AI** | Phát hiện và theo dõi xe từng góc, ghép ID giữa hai video, cung cấp mốc thời gian, khung bao và kết quả kiểm chứng trên mẫu thật. |
 | **Hai bên** | Chốt định dạng đầu ra và một bộ kết quả mẫu. Kiểm thử một lượt từ hai MP4 đầu vào đến CSV trên máy demo. |
 
-Bản đầu ưu tiên luồng chọn video, xem hai góc, đối chiếu ID và xuất CSV. Tìm kiếm, bộ lọc theo loại xe và ảnh cắt của xe có thể thêm sau khi luồng chính ổn định.
+Bản đầu có luồng chọn video, xem hai góc, đối chiếu ID và xuất CSV. Bảng kết quả hỗ trợ tìm theo ID hoặc loại xe và lọc theo trạng thái ghép.
 
 ## Công cụ
 
@@ -21,7 +21,7 @@ Bản đầu ưu tiên luồng chọn video, xem hai góc, đối chiếu ID và
 | App Windows | Python, **PySide6 + Qt Widgets**. Dùng `QTableView` cho bảng xe. |
 | Hai video và khung bao | **Qt Multimedia** với `QMediaPlayer` và `QGraphicsVideoItem`. Thử phát, tua và đọc timestamp frame trên máy demo từ đầu. |
 | Kết nối AI | Dùng `QProcess` nếu chương trình AI cung cấp lệnh chạy. Giao diện có chế độ mở kết quả mẫu để kiểm thử độc lập. |
-| Xuất, kiểm thử, đóng gói | Module `csv`, `pytest` và `pytest-qt`. Thử `pyside6-deploy` để chạy bản đóng gói trên Windows. |
+| Xuất, kiểm thử, đóng gói | Module `csv`, `unittest` và `QtTest`. Thử `pyside6-deploy` khi cần đóng gói bản Windows. |
 
 ## Lộ trình
 

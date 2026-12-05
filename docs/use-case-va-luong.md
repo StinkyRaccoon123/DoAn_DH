@@ -65,4 +65,4 @@ flowchart TD
     REVIEW --> EXPORT
 ```
 
-**Ví dụ** · Bấm `P01-0018`, app mở mặt trước ở `00:12.400` và mặt sau ở `00:16.800`. Hai mốc dùng để xem đúng lúc xe xuất hiện. Chế độ phát đồng bộ dùng mốc thời gian chung của cả cảnh.
+**Ví dụ với dữ liệu mẫu** · Bấm `P01-0018`, app mở mặt trước ở `00:02.120` và mặt sau ở `00:04.080`. Hai mốc dùng để xem đúng lúc xe xuất hiện. Chế độ phát đồng bộ dùng mốc thời gian chung của cả cảnh.

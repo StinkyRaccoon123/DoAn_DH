@@ -4,17 +4,17 @@
 
 ## Thiết kế màn hình
 
-![Bản phác app với hai góc quay, cùng ID xe và bảng kết quả bên dưới](assets/giao-dien-mau.png)
+![Ứng dụng với hai góc quay, cùng ID xe và bảng kết quả bên dưới](assets/giao-dien-mau.png)
 
-*Bản phác dùng dữ liệu minh họa. Khi tích hợp, hai khung phát video nguồn của cặp đang mở.*
+*Ảnh chụp ứng dụng chạy hai MP4 với dữ liệu minh họa.*
 
 | Vùng | Nội dung và hành vi |
 | --- | --- |
 | Thanh thao tác | Tên cặp, **Chọn video**, **Phân tích**, **Mở kết quả**. Hiển thị tiến độ hoặc lỗi của lần chạy hiện tại. |
-| Hai khung video | **Mặt trước** bên trái và **Mặt sau** bên phải. Khung bao chỉ hiện ID và loại xe. Timestamp, frame và FPS nguồn nằm ở viền nếu có dữ liệu. |
+| Hai khung video | **Mặt trước** bên trái và **Mặt sau** bên phải, mỗi góc có tên tệp và điều khiển phát riêng. Khung bao hiện ID và loại xe. Timestamp, frame và FPS nguồn nằm ở viền nếu có dữ liệu. |
 | Thanh phát | Phát, tạm dừng, tua. Một thanh thời gian chung khi đã có offset. Khi chọn một ID, hiện rõ app đang ở chế độ **Đối chiếu theo xe**. |
-| Bảng kết quả | ID chung, loại xe, mốc ở hai góc và trạng thái. Bấm ID để làm nổi bật xe và tua đến hai mốc tương ứng. Một góc thiếu quan sát hiện trạng thái riêng. |
-| Xuất kết quả | Nút **Xuất CSV** dùng dữ liệu của cả cặp. Các số đếm trong bảng phân theo trạng thái ghép để tránh gọi hai track chưa ghép là hai xe duy nhất. |
+| Bảng kết quả | ID chung, loại xe, mốc ở hai góc và trạng thái. Tìm theo ID hoặc loại xe và lọc theo trạng thái. Bấm ID để làm nổi bật xe và tua đến hai mốc tương ứng. |
+| Xuất kết quả | Nút **Xuất CSV** dùng dữ liệu của cả cặp, kể cả khi bảng đang lọc. Các số đếm phân theo trạng thái ghép. |
 
 ## Kiến trúc
 
@@ -72,17 +72,34 @@ sequenceDiagram
 
 Chương trình AI báo `running`, `completed` hoặc `failed`. Chỉ nạp kết quả sau khi AI báo đã ghi đủ tệp. Nếu chưa có phần trăm, giao diện hiển thị bước đang chạy. Mỗi lần thử lại dùng kết quả riêng để tránh đọc lẫn kết quả cũ.
 
-## Hợp đồng dữ liệu đề xuất
+### Chuẩn gọi từ giao diện
+
+Trong **Cấu hình AI**, điền đường dẫn tới chương trình hoặc `python.exe` của môi trường AI. Phần **Đối số trước** nhận một đối số trên mỗi dòng, ví dụ dòng đầu có đường dẫn tới script. App thêm các đối số `--front`, `--rear`, `--pair-id` và `--output-dir`.
+
+AI có thể ghi mỗi sự kiện thành một dòng JSON trên stdout, chẳng hạn `{"status":"running","stage":"Đang ghép ID","progress":75}`. Khi có lỗi, gửi `{"status":"failed","message":"…"}` hoặc mã thoát khác 0. Khi hoàn tất, ghi đủ bộ kết quả vào thư mục được truyền và trả mã thoát 0. App kiểm tra `manifest.json` trước khi mở. Mỗi lần chạy có một thư mục riêng trong `runs/`.
+
+## Hợp đồng dữ liệu phiên bản 1
 
 | Tệp | Dữ liệu cần có |
 | --- | --- |
-| `manifest.json` | `schema_version`, `pair_id`, đường dẫn và thời lượng hai video, độ lệch thời gian nếu đã xác định. |
+| `manifest.json` | `schema_version: 1`, `pair_id`, hai đối tượng `front` và `rear`. Mỗi góc cần `media_path`, có thể có `duration_ms`, `fps` và `offset_ms`. Đường dẫn tương đối tính từ thư mục kết quả. |
 | `tracks.json` | `vehicle_id`, `vehicle_type`, `status`, hai quan sát `front` và `rear` có `track_id` và `t_ms`. Góc thiếu quan sát dùng `null`. |
-| `front_boxes.jsonl`, `rear_boxes.jsonl` | Bản ghi theo frame đã phân tích gồm `t_ms` và `boxes`. Mỗi box có `track_id` và `xywh`. |
+| `front_boxes.jsonl`, `rear_boxes.jsonl` | Mỗi dòng gồm `t_ms` tăng dần, `boxes` và `frame_index` nếu có. Mỗi box có `track_id` và `xywh`. Ghi `boxes: []` khi frame đã được phân tích và rỗng. |
 
 - **ID.** ID track chỉ có nghĩa trong một góc của cặp. Trạng thái `matched` bắt buộc có ID chung và hai quan sát. Các trạng thái `front_only`, `rear_only` và `needs_review` hiển thị nhãn riêng theo góc khi chưa xác nhận liên kết.
-- **Thời gian.** `t_ms` là mốc trình chiếu tính từ đầu clip. Khi có offset, tính `t_chung_ms = t_ms + offset_ms`. Mặt trước lấy offset bằng `0`, mặt sau có thể dương, âm hoặc `null` nếu chưa biết. Mốc trong bảng và CSV luôn tính theo clip nguồn.
-- **Khung bao.** `xywh` là tọa độ trái trên, chiều rộng và chiều cao theo tỷ lệ `0..1` của ảnh đúng chiều hiển thị. Giao diện vẽ theo vùng ảnh thật sau khi trừ phần viền. Nếu AI trả kết quả ở một số frame, hai bên chốt khoảng hiệu lực theo timestamp để khung cũ tự biến mất.
+- **Thời gian.** `t_ms` là mốc trình chiếu tính từ đầu clip. Khi có offset, tính `t_chung_ms = t_ms + offset_ms`. Mặt trước lấy offset bằng `0`, mặt sau có thể dương, âm hoặc `null` nếu chưa biết. Mốc trong bảng và CSV luôn tính theo clip nguồn. Nếu PTS của video có gốc khác 0, khai báo `pts_origin_us` cho góc tương ứng.
+- **Khung bao.** `xywh` là tọa độ trái trên, chiều rộng và chiều cao theo tỷ lệ `0..1` của ảnh đúng chiều hiển thị. Giao diện vẽ theo vùng ảnh thật sau khi trừ phần viền. Đặt `box_hold_ms` trong manifest nếu cần thay khoảng hiệu lực mặc định 100 ms.
+
+Ví dụ `manifest.json` cho hai clip đã đồng bộ.
+
+```json
+{
+  "schema_version": 1,
+  "pair_id": "P01",
+  "front": {"media_path": "truoc1.mp4", "offset_ms": 0, "duration_ms": 8000},
+  "rear": {"media_path": "sau1.mp4", "offset_ms": 0, "duration_ms": 8000}
+}
+```
 
 Ví dụ một xe trong `tracks.json`.
 
@@ -91,15 +108,15 @@ Ví dụ một xe trong `tracks.json`.
   "vehicle_id": "P01-0018",
   "vehicle_type": "car",
   "status": "matched",
-  "front": { "track_id": "18", "t_ms": 12400 },
-  "rear": { "track_id": "7", "t_ms": 16800 }
+  "front": { "track_id": "18", "t_ms": 2120 },
+  "rear": { "track_id": "7", "t_ms": 4080 }
 }
 ```
 
 Ví dụ bản ghi tương ứng trong `front_boxes.jsonl`.
 
 ```json
-{"t_ms":12400,"boxes":[{"track_id":"18","xywh":[0.43,0.28,0.20,0.46]}]}
+{"t_ms":2120,"frame_index":53,"boxes":[{"track_id":"18","xywh":[0.43,0.28,0.20,0.46]}]}
 ```
 
 ## CSV
@@ -108,7 +125,7 @@ Xuất UTF-8. Mỗi xe đã ghép có một dòng. Những track chưa ghép v�
 
 ```csv
 pair_id,vehicle_id,vehicle_type,front_track_id,rear_track_id,front_time_ms,rear_time_ms,status
-P01,P01-0018,car,18,7,12400,16800,matched
-P01,P01-0019,truck,19,,15100,,front_only
-P01,,car,,9,,21200,rear_only
+P01,P01-0018,car,18,7,2120,4080,matched
+P01,,truck,19,,3280,,front_only
+P01,,car,,9,,1200,rear_only
 ```
