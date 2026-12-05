@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "pair_id": "P01",
+  "sample": true,
+  "box_hold_ms": 52,
+  "front": {
+    "media_path": "truoc1.mp4",
+    "offset_ms": 0,
+    "duration_ms": 8000,
+    "fps": 25
+  },
+  "rear": {
+    "media_path": "sau1.mp4",
+    "offset_ms": 0,
+    "duration_ms": 8000,
+    "fps": 25
+  }
+}

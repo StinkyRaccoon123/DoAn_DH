@@ -1,0 +1,48 @@
+[
+  {
+    "vehicle_id": "P01-0018",
+    "vehicle_type": "car",
+    "status": "matched",
+    "front": {
+      "track_id": "18",
+      "t_ms": 2120
+    },
+    "rear": {
+      "track_id": "7",
+      "t_ms": 4080
+    }
+  },
+  {
+    "vehicle_id": null,
+    "vehicle_type": "truck",
+    "status": "front_only",
+    "front": {
+      "track_id": "19",
+      "t_ms": 3280
+    },
+    "rear": null
+  },
+  {
+    "vehicle_id": "P01-0021",
+    "vehicle_type": "car",
+    "status": "matched",
+    "front": {
+      "track_id": "21",
+      "t_ms": 4480
+    },
+    "rear": {
+      "track_id": "10",
+      "t_ms": 6080
+    }
+  },
+  {
+    "vehicle_id": null,
+    "vehicle_type": "car",
+    "status": "rear_only",
+    "front": null,
+    "rear": {
+      "track_id": "9",
+      "t_ms": 1200
+    }
+  }
+]
