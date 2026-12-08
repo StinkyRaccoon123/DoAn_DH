@@ -105,6 +105,7 @@ Bộ kiểm thử dùng MP4 mẫu để kiểm tra phát và tua, đối chiếu
 - [ui/sample/](ui/sample/) chứa hai MP4 mô phỏng và dữ liệu mẫu.
 - [tests/](tests/) chứa các bài kiểm thử.
 - [Kế hoạch giao diện](docs/ke-hoach-giao-dien.md), [Use case và luồng xử lý](docs/use-case-va-luong.md), [Thiết kế và tích hợp AI](docs/thiet-ke-va-tich-hop.md).
+- [Kế hoạch triển khai AI](docs/ke-hoach-ai.md) · Chuẩn bị dữ liệu, chạy detector/tracker, ghép ID giữa hai góc và bàn giao kết quả cho app.
 
 ## Thành viên nhóm
 

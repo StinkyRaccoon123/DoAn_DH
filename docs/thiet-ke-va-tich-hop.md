@@ -1,6 +1,6 @@
 # Thiết kế giao diện và tích hợp AI
 
-[← Về README](../README.md) · [Kế hoạch](ke-hoach-giao-dien.md) · [Use case và luồng xử lý](use-case-va-luong.md)
+[← Về README](../README.md) · [Kế hoạch giao diện](ke-hoach-giao-dien.md) · [Use case và luồng xử lý](use-case-va-luong.md) · [Kế hoạch AI](ke-hoach-ai.md)
 
 ## Thiết kế màn hình
 
